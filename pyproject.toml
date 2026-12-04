@@ -1,0 +1,19 @@
+[project]
+name = "studio-north-dashboard"
+version = "1.0.0"
+description = "Month-by-month Studio North customer-economics dashboard (observations vs. forecasts)."
+requires-python = ">=3.12,<3.13"
+# Pinned to the versions the customer-economics-lab release used, so the
+# December 2025 snapshot reproduces the executive report's model fit.
+dependencies = [
+  "duckdb==2.0.0",
+  "numpy==2.5.4",
+  "pandas==2.3.3",
+  "scipy==1.18.1",
+  "jax[cpu]==0.12.0.1",
+  "jaxlib==0.12.0.1",
+  "numpyro==0.22.0",
+]
+
+[tool.uv]
+package = false

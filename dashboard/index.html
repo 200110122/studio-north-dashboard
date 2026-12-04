@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio North Monthly Dashboard</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d2228; --muted:#5f6b76; --line:#e2e0da; --soft:#efeee9;
+  --sb:#1f6fb2; --pb:#0f9b8e; --ss:#e08a1e; --ps:#c4473a; --all:#3d4650;
+  --good:#1e7d4f; --goodbg:#e4f3ea; --warn:#9a6a00; --warnbg:#fbf1d9; --bad:#b23a2e; --badbg:#f9e3e0;
+  --hatch:rgba(60,70,80,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181c; --panel:#1d2126; --ink:#e8eaed; --muted:#9aa5b1; --line:#30363d; --soft:#252a30;
+    --sb:#5aa6e6; --pb:#3cc7b8; --ss:#f0a54a; --ps:#e8786b; --all:#c9d1d9;
+    --good:#5fd19a; --goodbg:#16352a; --warn:#e7c06a; --warnbg:#3a3220; --bad:#f08a7e; --badbg:#3d2322;
+    --hatch:rgba(220,225,230,.18);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181c; --panel:#1d2126; --ink:#e8eaed; --muted:#9aa5b1; --line:#30363d; --soft:#252a30;
+  --sb:#5aa6e6; --pb:#3cc7b8; --ss:#f0a54a; --ps:#e8786b; --all:#c9d1d9;
+  --good:#5fd19a; --goodbg:#16352a; --warn:#e7c06a; --warnbg:#3a3220; --bad:#f08a7e; --badbg:#3d2322;
+  --hatch:rgba(220,225,230,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:13px}
+.controls{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.controls button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+.controls button:hover{border-color:var(--muted)}
+#month{flex:1;min-width:180px;accent-color:var(--sb)}
+.mlabel{font-size:20px;font-weight:650;min-width:170px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.sw.obs{background:var(--all)} .sw.fc{background:repeating-linear-gradient(45deg,var(--hatch) 0 3px,transparent 3px 6px);border:1px dashed var(--muted)}
+main{padding:16px}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
+.banner.supported{background:var(--goodbg);border-color:transparent}
+.banner.partial{background:var(--warnbg);border-color:transparent}
+.banner.no_icac{background:var(--soft);border-color:transparent}
+.banner b{font-weight:650}
+.banner ul{margin:6px 0 0;padding-left:18px}
+.tl{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:8px}
+.tlc{display:inline-block;width:22px;height:20px;border-radius:4px;border:1px solid transparent;font:600 10px/18px inherit;color:var(--muted);padding:0;text-align:center;cursor:pointer;background:var(--panel)}
+.tlc.partial{background:#f2c96b;color:#4a3500}.tlc.supported{background:#3aa36b;color:#fff}.tlc.no_icac{background:var(--line)}
+.tlc.cur{outline:2px solid var(--ink);outline-offset:1px}
+.tlk{margin-left:10px}.tlk .tlc{width:12px;height:12px;vertical-align:-2px;margin:0 3px 0 8px;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:12px;color:var(--muted)} .kpi .v{font-size:20px;font-weight:650;margin-top:2px} .kpi .n{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.panel.wide{grid-column:1/-1}
+.panel h2{font-size:15px;margin:0}
+.panel .note{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.tri td,.tri th{font-size:11px;text-align:center;padding:0;height:22px;min-width:34px;border:1px solid var(--panel)}
+.tri th{color:var(--muted);font-weight:500}
+.tri td.lab{text-align:left;padding-right:6px;white-space:nowrap;color:var(--muted);min-width:64px}
+.tri td.fc{font-style:italic;color:var(--muted);background-image:repeating-linear-gradient(45deg,var(--hatch) 0 3px,transparent 3px 6px)}
+.dec th,.dec td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+.dec th{color:var(--muted);font-weight:500;font-size:12px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+.tag.fund{background:var(--goodbg);color:var(--good)} .tag.hold{background:var(--warnbg);color:var(--warn)}
+.tag.cut{background:var(--badbg);color:var(--bad)} .tag.none{background:var(--soft);color:var(--muted)}
+.segdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--muted);font-size:11px}
+.axis line,.axis path{stroke:var(--line)}
+.small{font-size:12px;color:var(--muted)}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.checks pre{white-space:pre-wrap;font-size:12px;background:var(--soft);padding:8px;border-radius:8px;margin:6px 0 0}
+.ok{color:var(--good);font-weight:650} .fail{color:var(--bad);font-weight:650}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+@media (max-width:860px){header{position:static}.grid,.checks{grid-template-columns:1fr}.mlabel{font-size:17px;min-width:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Studio North · monthly customer-economics dashboard</h1>
+  <div class="sub" id="asof"></div>
+  <div class="controls">
+   <button id="prev" aria-label="Previous month">◀ Prev</button>
+   <input id="month" type="range" min="0" max="23" step="1" value="0" aria-label="Month">
+   <button id="next" aria-label="Next month">Next ▶</button>
+   <button id="play">▶ Play</button>
+   <div class="mlabel" id="mlabel"></div>
+  </div>
+  <div class="legend">
+   <span><span class="sw obs"></span>Observed (records dated before the cutoff)</span>
+   <span><span class="sw fc"></span>Forecast (baseline model refit on this month's history only)</span>
+   <span><span class="segdot" style="background:var(--sb)"></span>Search · build skill</span>
+   <span><span class="segdot" style="background:var(--pb)"></span>Partner · build skill</span>
+   <span><span class="segdot" style="background:var(--ss)"></span>Search · save time</span>
+   <span><span class="segdot" style="background:var(--ps)"></span>Partner · save time</span>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="banner" id="banner"></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid">
+  <section class="panel wide">
+   <div class="ptop"><div><h2>Decision view: contribution value vs. acquisition cost</h2>
+    <div class="note" id="decnote"></div></div></div>
+   <div class="scroll"><table class="dec" id="dec"></table></div>
+  </section>
+  <section class="panel wide">
+   <div class="ptop"><div><h2>Retention triangle (share of each acquisition cohort still subscribed)</h2>
+    <div class="note">Rows are acquisition cohorts, columns are months since acquisition (age 0 = acquisition month). Hatched italic cells are model forecasts out to the 12-receipt value horizon.</div></div>
+    <label class="small">Segment <select id="seg"></select></label></div>
+   <div class="scroll"><table class="tri" id="tri"></table></div>
+  </section>
+  <section class="panel">
+   <h2>Channel × need mix of new customers</h2>
+   <div class="note">Share of each month's first-paid customers by acquisition segment (observed).</div>
+   <div id="mix"></div>
+  </section>
+  <section class="panel">
+   <h2>Contribution LTV per customer by cohort</h2>
+   <div class="note">Discounted contribution over the first 12 monthly receipts (1%/month), before acquisition cost. Filled dot = all 12 receipts observed; hollow dot = includes forecast receipts.</div>
+   <div id="ltv"></div>
+  </section>
+  <section class="panel">
+   <h2>Acquisition cost</h2>
+   <div class="note">Lines: historical average CAC (recorded spend ÷ first-paid customers). Diamonds: incremental CAC from completed monthly holdouts, 95% interval whiskers; shown only after each 31-day window closes.</div>
+   <div id="cac"></div>
+  </section>
+  <section class="panel">
+   <div class="ptop"><div><h2>Cash payback month by cohort</h2>
+    <div class="note">Receipt at which cumulative contribution first covers historical CAC. Solid = already observed, hatched = forecast, ▲ = not recovered within 12 receipts.</div></div>
+    <label class="small">Segment <select id="seg2"></select></label></div>
+   <div id="pay"></div>
+  </section>
+ </div>
+ <section class="panel wide" style="margin-top:14px">
+  <h2>Checks</h2>
+  <div class="checks" id="checks"></div>
+ </section>
+ <p class="small">Data: public Studio North release (customer-economics-lab, dataset 5.1). Model: the lab's hierarchical shifted-Beta-Geometric retention + Gamma revenue baseline, refit with NumPyro at every month-end. See README for how each snapshot is built.</p>
+</main>
+<div class="tip" id="tip"></div>
+<script src="data.js"></script>
+<script src="checks.js"></script>
+<script>
+(function(){
+const S = window.SN_SNAPSHOTS || [];
+const C = window.SN_CHECKS || null;
+if(!S.length){document.querySelector('main').innerHTML='<p>dashboard/data.js is missing. Run <code>uv run python pipeline/build.py</code>.</p>';return;}
+const SEGS=[["search","build_skill","Search · build skill","--sb"],["partner","build_skill","Partner · build skill","--pb"],
+            ["search","save_time","Search · save time","--ss"],["partner","save_time","Partner · save time","--ps"]];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const rows=t=>t.rows.map(r=>Object.fromEntries(t.columns.map((c,i)=>[c,r[i]])));
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ml=s=>{const [y,m]=s.slice(0,7).split('-');return MON[+m-1]+' '+y};
+const msh=s=>{const [y,m]=s.slice(0,7).split('-');return MON[+m-1]+" '"+y.slice(2)};
+const money=(v,d=0)=>v==null?'—':(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const signed=(v,d=0)=>v==null?'—':(v>=0?'+':'−')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>v==null?'—':Math.round(v*100)+'%';
+const segKey=(c,n)=>c+'|'+n;
+const segInfo=Object.fromEntries(SEGS.map(s=>[segKey(s[0],s[1]),s]));
+const firstSupported=S.findIndex(s=>s.judgement.status==='supported');
+const firstIcac=S.findIndex(s=>rows(s.holdouts).length>0);
+let idx=S.length-1, seg='all', timer=null;
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+12,innerWidth-270);tip.style.left=x+'px';tip.style.top=(e.clientY+12)+'px'}
+function hideTip(){tip.style.opacity=0}
+document.addEventListener('mousemove',e=>{if(!(e.target.dataset&&e.target.dataset.tip))hideTip()});
+document.addEventListener('mouseover',e=>{const t=e.target.dataset&&e.target.dataset.tip;if(t)showTip(e,t)});
+
+// ---------- selects
+for(const id of ['seg','seg2']){const el=document.getElementById(id);
+  el.innerHTML='<option value="all">All paid segments</option>'+SEGS.map(s=>`<option value="${segKey(s[0],s[1])}">${s[2]}</option>`).join('');
+  el.onchange=()=>{seg=el.value;document.getElementById('seg').value=seg;document.getElementById('seg2').value=seg;render()}}
+const slider=document.getElementById('month');slider.max=S.length-1;
+slider.oninput=()=>{idx=+slider.value;render()};
+document.getElementById('prev').onclick=()=>{idx=Math.max(0,idx-1);render()};
+document.getElementById('next').onclick=()=>{idx=Math.min(S.length-1,idx+1);render()};
+document.getElementById('play').onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ Play';return}
+  if(idx>=S.length-1)idx=0;document.getElementById('play').textContent='❚❚ Pause';
+  timer=setInterval(()=>{if(idx>=S.length-1){clearInterval(timer);timer=null;document.getElementById('play').textContent='▶ Play';return}idx++;render()},1200);render()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft'){idx=Math.max(0,idx-1);render()}if(e.key==='ArrowRight'){idx=Math.min(S.length-1,idx+1);render()}});
+
+// ---------- svg helpers
+function svgEl(w,h){return `<svg viewBox="0 0 ${w} ${h}" role="img">`}
+function yAxis(y,ticks,x0,x1,fmt){return ticks.map(t=>`<line x1="${x0}" x2="${x1}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--line')}"/><text x="${x0-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`).join('')}
+function niceTicks(max,n=4){const step=Math.pow(10,Math.floor(Math.log10(max/n)));const m=[1,2,2.5,5,10].find(k=>max/(k*step)<=n)||10;const s=m*step;const out=[];for(let v=0;v<=max+1e-9;v+=s)out.push(+v.toFixed(6));return out}
+const hatchDef=id=>`<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><line x1="0" y1="0" x2="0" y2="6" stroke="${css('--muted')}" stroke-width="2" opacity=".45"/></pattern></defs>`;
+
+// ---------- render
+function render(){
+  const s=S[idx]; slider.value=idx;
+  document.getElementById('mlabel').textContent='End of '+ml(s.month);
+  document.getElementById('asof').textContent=`Snapshot uses only records dated before ${s.as_of} (month ${idx+1} of ${S.length}). `+
+    (s.model.fitted?`Baseline model refit on ${s.model.n_retention_cells} renewal cells · max R-hat ${s.model.max_r_hat.toFixed(3)} · ${s.model.divergences} divergences.`:'No forecast this month: '+s.model.reason);
+  renderBanner(s);renderKpis(s);renderDecision(s);renderTriangle(s);renderMix(s);renderLtv(s);renderCac(s);renderPay(s);
+}
+
+function renderBanner(s){
+  const b=document.getElementById('banner');const j=s.judgement;b.className='banner '+j.status;
+  const first=firstSupported>=0?ml(S[firstSupported].month):null;
+  const firstI=firstIcac>=0?ml(S[firstIcac].month):null;
+  let h='';
+  if(j.status==='no_icac'){
+    h=`<b>No incremental-cost evidence yet.</b> Only historical average CAC is available, which counts customers who would have bought anyway. `+
+      `The first holdout result closes at the end of ${firstI||'—'}; the recommendation cannot be tested before then.`;
+  }else{
+    const p=j.parts;const li=(ok,t)=>`<li>${ok?'✔':'✘'} ${t}</li>`;
+    h=(j.status==='supported'?`<b>Evidence supports the recommendation this month.</b>`:`<b>Evidence only partly supports the recommendation this month.</b>`)+
+      `<ul>${li(p.search_build_first,'Search · build skill has the largest positive value less incremental CAC (fund first)')}
+      ${li(p.partner_build_positive_but_second,'Partner · build skill is positive but second (hold near current level)')}
+      ${li(p.save_time_negative,'Both save-time campaigns cost more per incremental customer than that customer is worth (cut back)')}</ul>`;
+  }
+  const firstCut=S.findIndex(z=>z.judgement.parts&&z.judgement.parts.save_time_negative);
+  h+=`<div class="small" style="margin-top:6px">Save-time cut first supported at the end of <b>${firstCut>=0?ml(S[firstCut].month):'—'}</b>. `+
+     (first?`All three conditions first hold at the end of <b>${first}</b>${firstSupported===idx?' (this month)':''}.`:'')+`</div>`;
+  h+='<div class="tl" aria-label="Evidence timeline">'+S.map((z,i)=>{const st=z.judgement.status;
+     return `<button class="tlc ${st}${i===idx?' cur':''}" data-i="${i}" data-tip="${ml(z.month)}: ${st==='supported'?'recommendation supported':st==='partial'?'partly supported':'no incremental-cost evidence yet'}">${MON[+z.month.slice(5,7)-1][0]}</button>`}).join('')+
+     '<span class="small tlk"><i class="tlc no_icac"></i>no iCAC yet <i class="tlc partial"></i>partly <i class="tlc supported"></i>supported</span></div>';
+  b.innerHTML=h;
+  b.querySelectorAll('button.tlc').forEach(el=>el.onclick=()=>{idx=+el.dataset.i;render()});
+}
+
+function renderKpis(s){
+  const comp=rows(s.company);const cur=comp.find(r=>r.calendar_month.slice(0,7)===s.month)||{};
+  const prev=comp.find(r=>r.calendar_month.slice(0,7)===(S[idx-1]||{}).month)||null;
+  const coh=rows(s.cohorts);const newest=coh.find(r=>r.cohort_month.slice(0,7)===s.month)||{};
+  const comp12=coh.filter(r=>r.observed_months>=12);const lastFull=comp12[comp12.length-1];
+  const k=[
+   ['Active paying members',cur.n_retained!=null?cur.n_retained.toLocaleString():'—',prev?`${cur.n_retained-prev.n_retained>=0?'+':''}${(cur.n_retained-prev.n_retained).toLocaleString()} vs prior month`:'observed'],
+   ['Contribution this month',money(cur.contribution),'net revenue '+money(cur.net_revenue)+' · observed'],
+   ['New customers this month',newest.n_acquired!=null?newest.n_acquired.toLocaleString():'—','historical CAC '+money(newest.cac,2)],
+   ['Acquisition spend this month',money(cur.acquisition_spend),'recorded operating spend · observed'],
+   ['Newest cohort 12-receipt LTV',newest.ltv_before_cac_mean!=null?money(newest.ltv_before_cac_mean,2):'—',
+     newest.ltv_before_cac_mean!=null?`${Math.round((newest.forecast_share||0)*100)}% of value is forecast`:'no model forecast yet'],
+   ['Latest fully observed LTV',lastFull?money(lastFull.ltv_before_cac_mean,2):'—',lastFull?ml(lastFull.cohort_month)+' cohort · observed':'no cohort has 12 receipts yet'],
+  ];
+  document.getElementById('kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><div class="k">${a}</div><div class="v">${b}</div><div class="n">${c}</div></div>`).join('');
+}
+
+function renderDecision(s){
+  const d=rows(s.decision);const el=document.getElementById('dec');const note=document.getElementById('decnote');
+  if(!d.length){note.textContent='No cohort yet has six observed receipts in all four paid segments, so there is no value benchmark this month.';el.innerHTML='';return}
+  note.innerHTML=`Value benchmark: ${ml(s.benchmark_cohort)} cohort (latest with ≥6 observed receipts in every segment). Incremental CAC: latest completed holdout per segment. Value less iCAC is a planning projection (assumes extra customers are worth the benchmark cohort's value).`;
+  const ranked=d.filter(r=>r.value_less_icac!=null).sort((a,b)=>b.value_less_icac-a.value_less_icac);
+  const sig=r=>{if(r.value_less_icac==null)return'<span class="tag none">No holdout yet</span>';
+    if(r.value_less_icac<0)return'<span class="tag cut">Cut back</span>';
+    return ranked[0]===r?'<span class="tag fund">Fund first</span>':'<span class="tag hold">Hold</span>'};
+  const order=SEGS.map(x=>d.find(r=>r.channel===x[0]&&r.primary_need===x[1])).filter(Boolean);
+  el.innerHTML=`<tr><th>Segment</th><th>12-receipt contribution LTV</th><th>Historical CAC (value − CAC)</th><th>Incremental CAC (95% CI)</th><th>Value − iCAC</th><th>Signal</th></tr>`+
+   order.map(r=>{const g=segInfo[segKey(r.channel,r.primary_need)];
+    const icac=r.icac==null?'<span class="small">not yet tested</span>':`${money(r.icac)} <span class="small">(${money(r.icac_ci_lower)}–${r.icac_ci_upper==null?'∞':money(r.icac_ci_upper)}) · ${ml(r.test_month)} test</span>`;
+    return `<tr><td><span class="segdot" style="background:var(${g[3]})"></span>${g[2]}</td>
+     <td>${money(r.ltv_before_cac_mean,2)} <span class="small">· ${pct(r.forecast_share)} forecast</span></td>
+     <td>${money(r.historical_cac,2)} <span class="small">(${signed(r.value_less_historical_cac,2)})</span></td>
+     <td>${icac}</td><td><b>${signed(r.value_less_icac,2)}</b></td><td>${sig(r)}</td></tr>`}).join('');
+}
+
+function triangleData(s){
+  const obs=rows(s.observed);const fc=rows(s.curves);const cells=rows(s.cells);
+  const pick=r=>seg==='all'||segKey(r.channel,r.primary_need)===seg;
+  const T={};const N={};
+  for(const r of cells.filter(pick)){N[r.cohort_month]=(N[r.cohort_month]||0)+r.n_acquired}
+  for(const r of obs.filter(pick)){const k=r.cohort_month+'|'+r.age_month;T[k]=T[k]||{n:0,f:false};T[k].n+=r.n_retained}
+  for(const r of fc.filter(pick)){const k=r.cohort_month+'|'+r.age_month;T[k]=T[k]||{n:0,f:true};T[k].n+=r.retained;T[k].f=true}
+  return {T,N};
+}
+function renderTriangle(s){
+  const {T,N}=triangleData(s);const cohorts=Object.keys(N).sort();const maxAge=23;
+  const blend=(a)=>{const c1=[234,242,250],c2=[31,111,178];if(document.documentElement.dataset.theme==='dark'||(matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light')){return `rgba(90,166,230,${0.12+0.78*a})`}
+    const m=c1.map((v,i)=>Math.round(v+(c2[i]-v)*a));return `rgb(${m.join(',')})`};
+  let h='<tr><th></th>'+Array.from({length:maxAge+1},(_,a)=>`<th>${a}</th>`).join('')+'</tr>';
+  for(const c of cohorts){h+=`<tr><td class="lab">${msh(c)} <span class="small">n=${N[c]}</span></td>`;
+    for(let a=0;a<=maxAge;a++){const v=T[c+'|'+a];
+      if(!v){h+='<td></td>';continue}
+      const sh=v.n/N[c];const dark=sh>0.62;
+      const tipT=`${ml(c)} cohort, age ${a}: ${(sh*100).toFixed(1)}% retained (${v.f?'forecast ≈'+v.n.toFixed(1):v.n} of ${N[c]})`;
+      h+=v.f?`<td class="fc" data-tip="${tipT}">${Math.round(sh*100)}</td>`:
+        `<td data-tip="${tipT}" style="background:${blend(Math.max(0,(sh-0.2)/0.8))};color:${dark?'#fff':'inherit'}">${Math.round(sh*100)}</td>`}
+    h+='</tr>'}
+  document.getElementById('tri').innerHTML=h;
+}
+
+function renderMix(s){
+  const obs=rows(s.observed).filter(r=>r.age_month===0);const by={};
+  for(const r of obs){by[r.cohort_month]=by[r.cohort_month]||{};by[r.cohort_month][segKey(r.channel,r.primary_need)]=r.n_acquired}
+  const cohorts=Object.keys(by).sort();const W=560,H=250,L=40,R=10,T=10,B=36;const bw=(W-L-R)/24;
+  const y=v=>T+(H-T-B)*(1-v);let g=svgEl(W,H)+yAxis(y,[0,.25,.5,.75,1],L,W-R,v=>Math.round(v*100)+'%');
+  cohorts.forEach((c,i)=>{const tot=Object.values(by[c]).reduce((a,b)=>a+b,0);let acc=0;const x=L+i*bw+1;
+    for(const sg of SEGS){const k=segKey(sg[0],sg[1]);const v=(by[c][k]||0)/tot;
+      g+=`<rect x="${x}" y="${y(acc+v)}" width="${bw-2}" height="${Math.max(0,y(acc)-y(acc+v))}" fill="var(${sg[3]})" data-tip="${ml(c)} · ${sg[2]}: ${by[c][k]||0} of ${tot} (${(v*100).toFixed(1)}%)"/>`;acc+=v}
+    if(i%3===0)g+=`<text x="${x+bw/2}" y="${H-B+14}" text-anchor="middle">${msh(c)}</text>`});
+  const last=by[cohorts[cohorts.length-1]];const tot=Object.values(last).reduce((a,b)=>a+b,0);
+  g+='</svg>';
+  g+=`<div class="small">${ml(cohorts[cohorts.length-1])}: `+SEGS.map(sg=>`${sg[2]} ${last[segKey(sg[0],sg[1])]||0}`).join(' · ')+` (total ${tot})</div>`;
+  document.getElementById('mix').innerHTML=g;
+}
+
+function lineChart(id,series,opts){
+  const W=560,H=260,L=48,R=12,T=12,B=36;const xs=opts.xs;const n=24;
+  const x=i=>L+(W-L-R)*(i+.5)/n;const ymax=opts.ymax;const y=v=>T+(H-T-B)*(1-Math.min(v,ymax)/ymax);
+  let g=svgEl(W,H)+hatchDef('h_'+id)+yAxis(y,niceTicks(ymax),L,W-R,v=>'$'+v);
+  xs.forEach((c,i)=>{if(i%3===0)g+=`<text x="${x(i)}" y="${H-B+14}" text-anchor="middle">${msh(c)}</text>`});
+  g+=opts.extra?opts.extra(x,y):'';
+  for(const sr of series){const pts=sr.pts.filter(p=>p.v!=null);
+    if(pts.length>1)g+=`<polyline fill="none" stroke="var(${sr.color})" stroke-width="2" points="${pts.map(p=>x(p.i)+','+y(p.v)).join(' ')}"/>`;
+    for(const p of pts)g+=`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="${p.hollow?3.6:3.2}" fill="${p.hollow?css('--panel'):'var('+sr.color+')'}" stroke="var(${sr.color})" stroke-width="1.6" data-tip="${p.tip}"/>`}
+  g+=opts.after?opts.after(x,y):'';
+  document.getElementById(id).innerHTML=g+'</svg>'+(opts.foot||'');
+}
+const allCohorts=Array.from({length:24},(_,i)=>{const y=2024+Math.floor(i/12),m=i%12+1;return `${y}-${String(m).padStart(2,'0')}-01`});
+
+function renderLtv(s){
+  const cells=rows(s.cells);
+  const series=SEGS.map(sg=>({color:sg[3],pts:allCohorts.map((c,i)=>{const r=cells.find(z=>z.cohort_month===c&&z.channel===sg[0]&&z.primary_need===sg[1]);
+    if(!r||r.ltv_before_cac_mean==null)return{i,v:null};
+    return{i,v:r.ltv_before_cac_mean,hollow:(r.forecast_share||0)>0.0005,
+      tip:`${sg[2]} · ${ml(c)} cohort: ${money(r.ltv_before_cac_mean,2)} per customer (${r.observed_months} of 12 receipts observed, ${pct(r.forecast_share)} of value forecast; 90% band ${money(r.ltv_before_cac_p05)}–${money(r.ltv_before_cac_p95)})`}})}));
+  const any=series.some(sr=>sr.pts.some(p=>p.v!=null));
+  lineChart('ltv',series,{xs:allCohorts,ymax:350,foot:any?'':'<div class="small">No cohort has a 12-receipt value yet: the model needs at least 12 observed renewal cells before it can forecast.</div>'});
+}
+
+function renderCac(s){
+  const cells=rows(s.cells);const hold=rows(s.holdouts);
+  const series=SEGS.map(sg=>({color:sg[3],pts:allCohorts.map((c,i)=>{const r=cells.find(z=>z.cohort_month===c&&z.channel===sg[0]&&z.primary_need===sg[1]);
+    return r?{i,v:r.cac,tip:`${sg[2]} · ${ml(c)}: historical CAC ${money(r.cac,2)} (${r.n_acquired} customers)`}:{i,v:null}})}));
+  const after=(x,y)=>hold.map(h=>{const sg=SEGS.find(z=>z[0]===h.channel&&z[1]===h.primary_need);const i=allCohorts.indexOf(h.test_month.slice(0,10));
+    const off=({'search|save_time':-6,'search|build_skill':-2,'partner|save_time':2,'partner|build_skill':6})[segKey(h.channel,h.primary_need)];const cx=x(i)+off;
+    if(h.icac==null)return '';
+    const lo=h.icac_ci_lower,hi=h.icac_ci_upper;const top=hi==null||hi>450?y(450):y(hi);
+    const tipT=`${h.test_id} ${sg[2]} (${ml(h.test_month)} wave, closed ${h.followup_end_at.slice(0,10)}): iCAC ${money(h.icac)} · 95% CI ${money(lo)}–${hi==null?'∞':money(hi)} · credited CAC ${money(h.credited_cac)}`;
+    return `<line x1="${cx}" x2="${cx}" y1="${y(lo)}" y2="${top}" stroke="var(${sg[3]})" stroke-width="1.3" opacity=".7"/>${hi==null||hi>450?`<text x="${cx}" y="${top-2}" text-anchor="middle" style="fill:var(${sg[3]})">↑</text>`:''}
+     <path d="M${cx} ${y(h.icac)-5} L${cx+5} ${y(h.icac)} L${cx} ${y(h.icac)+5} L${cx-5} ${y(h.icac)} Z" fill="var(${sg[3]})" stroke="${css('--panel')}" data-tip="${tipT}"/>`}).join('');
+  const foot=hold.length?`<div class="small">${hold.length} completed holdout tests by this cutoff. Whiskers beyond $450 are clipped (↑).</div>`:
+    `<div class="small">No holdout window has closed yet; incremental CAC is unknown. The first wave starts July 2025.</div>`;
+  lineChart('cac',series,{xs:allCohorts,ymax:450,after,foot});
+}
+
+function renderPay(s){
+  const W=560,H=250,L=40,R=10,T=12,B=36;const n=24;const bw=(W-L-R)/n;const y=v=>T+(H-T-B)*(1-v/13);
+  const src=seg==='all'?rows(s.cohorts):rows(s.cells).filter(r=>segKey(r.channel,r.primary_need)===seg);
+  let g=svgEl(W,H)+hatchDef('hp')+yAxis(y,[0,3,6,9,12],L,W-R,v=>v===0?'0':'mo '+v);
+  const color=seg==='all'?'--all':segInfo[seg][3];
+  allCohorts.forEach((c,i)=>{const r=src.find(z=>z.cohort_month===c);const x=L+i*bw+2;
+    if(i%3===0)g+=`<text x="${x+bw/2-2}" y="${H-B+14}" text-anchor="middle">${msh(c)}</text>`;
+    if(!r)return;
+    const st=r.payback_status;
+    if(r.payback_month!=null){const obs=st==='observed';
+      const tipT=`${ml(c)} cohort: pays back historical CAC (${money(r.cac,2)}) at receipt ${r.payback_month} — ${obs?'observed':'forecast'}`;
+      g+=`<rect x="${x}" y="${y(r.payback_month)}" width="${bw-4}" height="${y(0)-y(r.payback_month)}" fill="${obs?'var('+color+')':'url(#hp)'}" stroke="var(${color})" stroke-width="${obs?0:1.2}" ${obs?'':'stroke-dasharray="3 2"'} data-tip="${tipT}"/>`;
+    }else if(st==='not_reached'){g+=`<text x="${x+bw/2-2}" y="${y(12.6)}" text-anchor="middle" style="fill:var(--bad);font-size:13px" data-tip="${ml(c)} cohort: not recovered within 12 receipts (forecast)">▲</text>`}
+    else{g+=`<text x="${x+bw/2-2}" y="${y(0)-4}" text-anchor="middle" data-tip="${ml(c)} cohort: ${r.observed_months} receipts observed, not yet paid back and no forecast this month">·</text>`}
+  });
+  document.getElementById('pay').innerHTML=g+'</svg>';
+}
+
+// ---------- checks
+(function(){const el=document.getElementById('checks');if(!C){el.innerHTML='<p class="small">checks.js not found.</p>';return}
+  el.innerHTML=C.map(c=>`<div><b>${c.title}</b> — <span class="${c.passed?'ok':'fail'}">${c.passed?'passed':'see notes'}</span><div class="small">${c.summary}</div><pre>${c.detail}</pre></div>`).join('')})();
+
+render();
+})();
+</script>
+</body>
+</html>
